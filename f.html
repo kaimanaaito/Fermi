@@ -1,0 +1,2147 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Strategic Mind - Elite Case Training</title>
+    <style>
+        :root {
+            --primary-gradient: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            --accent-gradient: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            --success-gradient: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+            --dark-gradient: linear-gradient(135deg, #0c0c0c 0%, #1a1a1a 100%);
+            --glass-bg: rgba(255, 255, 255, 0.1);
+            --glass-border: rgba(255, 255, 255, 0.18);
+            --text-primary: #ffffff;
+            --text-secondary: rgba(255, 255, 255, 0.7);
+            --text-muted: rgba(255, 255, 255, 0.5);
+            --surface-elevated: rgba(255, 255, 255, 0.05);
+            --surface-hover: rgba(255, 255, 255, 0.08);
+            --shadow-glass: 0 8px 32px rgba(31, 38, 135, 0.37);
+            --shadow-elevated: 0 25px 50px -12px rgba(0, 0, 0, 0.7);
+            --border-radius: 24px;
+            --border-radius-sm: 16px;
+            --spacing-unit: 8px;
+            --transition: all 0.4s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+            --transition-bounce: all 0.6s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        html {
+            font-size: 16px;
+            scroll-behavior: smooth;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Inter', system-ui, sans-serif;
+            font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+            background: var(--dark-gradient);
+            background-attachment: fixed;
+            color: var(--text-primary);
+            overflow-x: hidden;
+            line-height: 1.6;
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+        }
+
+        /* Mesh Gradient Background */
+        .mesh-gradient {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            background: 
+                radial-gradient(circle at 20% 50%, #667eea33 0%, transparent 50%),
+                radial-gradient(circle at 80% 20%, #764ba233 0%, transparent 50%),
+                radial-gradient(circle at 40% 80%, #f093fb22 0%, transparent 50%),
+                radial-gradient(circle at 0% 0%, #f5576c22 0%, transparent 50%),
+                linear-gradient(135deg, #0c0c0c 0%, #1a1a1a 100%);
+            z-index: -2;
+        }
+
+        /* Floating Orbs */
+        .orb {
+            position: fixed;
+            border-radius: 50%;
+            pointer-events: none;
+            z-index: -1;
+            filter: blur(60px);
+            animation: float 20s ease-in-out infinite;
+        }
+
+        .orb-1 {
+            width: 300px;
+            height: 300px;
+            background: var(--primary-gradient);
+            top: 10%;
+            left: 10%;
+            animation-delay: 0s;
+        }
+
+        .orb-2 {
+            width: 200px;
+            height: 200px;
+            background: var(--accent-gradient);
+            top: 60%;
+            right: 20%;
+            animation-delay: -7s;
+        }
+
+        .orb-3 {
+            width: 150px;
+            height: 150px;
+            background: var(--success-gradient);
+            bottom: 20%;
+            left: 30%;
+            animation-delay: -14s;
+        }
+
+        @keyframes float {
+            0%, 100% { 
+                transform: translateY(0) rotate(0deg) scale(1);
+                opacity: 0.3;
+            }
+            33% { 
+                transform: translateY(-30px) rotate(120deg) scale(1.1);
+                opacity: 0.6;
+            }
+            66% { 
+                transform: translateY(30px) rotate(240deg) scale(0.9);
+                opacity: 0.4;
+            }
+        }
+
+        /* Loading Screen */
+        .loading-screen {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            background: var(--dark-gradient);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            z-index: 10000;
+            transition: opacity 0.8s ease, visibility 0.8s ease;
+        }
+
+        .loading-screen.hidden {
+            opacity: 0;
+            visibility: hidden;
+        }
+
+        .loading-logo {
+            width: 80px;
+            height: 80px;
+            background: var(--primary-gradient);
+            border-radius: 20px;
+            margin-bottom: 32px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .loading-logo::before {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 40px;
+            height: 40px;
+            background: var(--text-primary);
+            border-radius: 8px;
+            transform: translate(-50%, -50%);
+        }
+
+        .loading-spinner {
+            width: 40px;
+            height: 40px;
+            border: 3px solid rgba(255, 255, 255, 0.1);
+            border-top: 3px solid var(--text-primary);
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin-bottom: 24px;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .loading-text {
+            font-size: 1.25rem;
+            font-weight: 600;
+            margin-bottom: 8px;
+        }
+
+        .loading-subtitle {
+            font-size: 0.95rem;
+            color: var(--text-secondary);
+        }
+
+        /* Main Layout */
+        .app-container {
+            max-width: 1600px;
+            margin: 0 auto;
+            padding: calc(var(--spacing-unit) * 3);
+            min-height: 100vh;
+            position: relative;
+        }
+
+        /* Glass Morphism Cards */
+        .glass-card {
+            background: var(--glass-bg);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border: 1px solid var(--glass-border);
+            border-radius: var(--border-radius);
+            box-shadow: var(--shadow-glass);
+            transition: var(--transition);
+            overflow: hidden;
+            position: relative;
+        }
+
+        .glass-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 1px;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.4), transparent);
+        }
+
+        .glass-card:hover {
+            transform: translateY(-8px) scale(1.02);
+            box-shadow: var(--shadow-elevated);
+            border-color: rgba(255, 255, 255, 0.3);
+        }
+
+        /* Header */
+        .app-header {
+            text-align: center;
+            margin-bottom: calc(var(--spacing-unit) * 8);
+            animation: fadeInUp 1s ease 0.3s both;
+        }
+
+        .app-title {
+            font-size: clamp(2.5rem, 6vw, 4.5rem);
+            font-weight: 800;
+            background: linear-gradient(135deg, #ffffff, #667eea, #f093fb);
+            background-size: 200% 200%;
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: calc(var(--spacing-unit) * 2);
+            letter-spacing: -0.03em;
+            animation: shimmerText 3s ease-in-out infinite;
+        }
+
+        @keyframes shimmerText {
+            0%, 100% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+        }
+
+        .app-subtitle {
+            font-size: 1.4rem;
+            color: var(--text-secondary);
+            font-weight: 400;
+            margin-bottom: calc(var(--spacing-unit) * 4);
+        }
+
+        .app-stats {
+            display: flex;
+            justify-content: center;
+            gap: calc(var(--spacing-unit) * 6);
+            margin-top: calc(var(--spacing-unit) * 4);
+        }
+
+        .stat-item {
+            text-align: center;
+        }
+
+        .stat-number {
+            font-size: 2rem;
+            font-weight: 700;
+            background: var(--primary-gradient);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            display: block;
+        }
+
+        .stat-label {
+            font-size: 0.9rem;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+
+        /* Dashboard */
+        .dashboard {
+            animation: fadeInUp 1s ease 0.5s both;
+        }
+
+        .dashboard-header {
+            background: var(--glass-bg);
+            backdrop-filter: blur(20px);
+            padding: calc(var(--spacing-unit) * 6);
+            text-align: center;
+            border-radius: var(--border-radius) var(--border-radius) 0 0;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .dashboard-header::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.1), transparent);
+            animation: shimmer 4s infinite;
+        }
+
+        @keyframes shimmer {
+            0% { left: -100%; }
+            100% { left: 100%; }
+        }
+
+        .dashboard-title {
+            font-size: 2.5rem;
+            font-weight: 700;
+            margin-bottom: calc(var(--spacing-unit) * 2);
+        }
+
+        .dashboard-subtitle {
+            font-size: 1.2rem;
+            color: var(--text-secondary);
+            max-width: 600px;
+            margin: 0 auto;
+        }
+
+        /* Cases Grid */
+        .cases-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(400px, 1fr));
+            gap: calc(var(--spacing-unit) * 4);
+            padding: calc(var(--spacing-unit) * 6);
+        }
+
+        .case-card {
+            padding: calc(var(--spacing-unit) * 6);
+            cursor: pointer;
+            transition: var(--transition-bounce);
+            position: relative;
+            background: var(--surface-elevated);
+            border: 1px solid transparent;
+        }
+
+        .case-card::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: var(--primary-gradient);
+            opacity: 0;
+            transition: var(--transition);
+            border-radius: var(--border-radius);
+            z-index: -1;
+        }
+
+        .case-card:hover::after {
+            opacity: 0.1;
+        }
+
+        .case-card:hover {
+            transform: translateY(-12px) scale(1.03);
+            border-color: rgba(255, 255, 255, 0.2);
+        }
+
+        .case-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: calc(var(--spacing-unit) * 2);
+            background: var(--primary-gradient);
+            color: var(--text-primary);
+            padding: calc(var(--spacing-unit) * 2) calc(var(--spacing-unit) * 4);
+            border-radius: 50px;
+            font-size: 0.9rem;
+            font-weight: 600;
+            margin-bottom: calc(var(--spacing-unit) * 4);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .case-badge::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.3), transparent);
+            transition: left 0.6s ease;
+        }
+
+        .case-card:hover .case-badge::before {
+            left: 100%;
+        }
+
+        .case-icon {
+            font-size: 1.2rem;
+        }
+
+        .case-title {
+            font-size: 1.8rem;
+            font-weight: 700;
+            margin-bottom: calc(var(--spacing-unit) * 3);
+            color: var(--text-primary);
+        }
+
+        .case-description {
+            color: var(--text-secondary);
+            line-height: 1.7;
+            margin-bottom: calc(var(--spacing-unit) * 5);
+            font-size: 1.05rem;
+        }
+
+        .case-stats {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: calc(var(--spacing-unit) * 3);
+            margin-top: auto;
+        }
+
+        .case-stat-item {
+            display: flex;
+            align-items: center;
+            gap: calc(var(--spacing-unit) * 2);
+            font-size: 0.9rem;
+            color: var(--text-muted);
+            padding: calc(var(--spacing-unit) * 2);
+            background: var(--surface-elevated);
+            border-radius: var(--border-radius-sm);
+            transition: var(--transition);
+        }
+
+        .case-stat-item:hover {
+            background: var(--surface-hover);
+            color: var(--text-secondary);
+        }
+
+        /* Case Interface */
+        .case-interface {
+            animation: slideInRight 0.8s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+        }
+
+        .case-header {
+            background: var(--glass-bg);
+            backdrop-filter: blur(20px);
+            padding: calc(var(--spacing-unit) * 6);
+            border-radius: var(--border-radius) var(--border-radius) 0 0;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .breadcrumb {
+            display: flex;
+            align-items: center;
+            gap: calc(var(--spacing-unit) * 2);
+            font-size: 0.95rem;
+            margin-bottom: calc(var(--spacing-unit) * 4);
+            color: var(--text-muted);
+        }
+
+        .breadcrumb-link {
+            color: var(--text-secondary);
+            text-decoration: none;
+            cursor: pointer;
+            transition: var(--transition);
+            padding: calc(var(--spacing-unit) * 1) calc(var(--spacing-unit) * 2);
+            border-radius: calc(var(--border-radius-sm) / 2);
+        }
+
+        .breadcrumb-link:hover {
+            color: var(--text-primary);
+            background: var(--surface-elevated);
+        }
+
+        .breadcrumb-separator {
+            opacity: 0.5;
+        }
+
+        /* Progress System */
+        .progress-container {
+            display: flex;
+            justify-content: center;
+            margin: calc(var(--spacing-unit) * 6) 0;
+        }
+
+        .progress-track {
+            display: flex;
+            align-items: center;
+            background: var(--glass-bg);
+            backdrop-filter: blur(10px);
+            padding: calc(var(--spacing-unit) * 2);
+            border-radius: 60px;
+            border: 1px solid var(--glass-border);
+            gap: calc(var(--spacing-unit) * 1);
+        }
+
+        .progress-step {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            background: var(--surface-elevated);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            font-size: 1.1rem;
+            transition: var(--transition-bounce);
+            position: relative;
+            color: var(--text-muted);
+            border: 2px solid transparent;
+        }
+
+        .progress-step.active {
+            background: var(--primary-gradient);
+            color: var(--text-primary);
+            transform: scale(1.15);
+            border-color: rgba(255, 255, 255, 0.3);
+            box-shadow: 0 8px 25px rgba(102, 126, 234, 0.4);
+        }
+
+        .progress-step.completed {
+            background: var(--success-gradient);
+            color: var(--text-primary);
+            transform: scale(1.05);
+        }
+
+        .progress-step.completed::after {
+            content: '✓';
+            position: absolute;
+            font-size: 0.9rem;
+        }
+
+        .progress-connector {
+            width: 20px;
+            height: 3px;
+            background: var(--surface-elevated);
+            border-radius: 2px;
+            transition: var(--transition);
+        }
+
+        .progress-connector.completed {
+            background: var(--success-gradient);
+        }
+
+        /* Step Content */
+        .step-content {
+            flex: 1;
+            padding: calc(var(--spacing-unit) * 6);
+            display: flex;
+            flex-direction: column;
+            gap: calc(var(--spacing-unit) * 6);
+        }
+
+        .step-header {
+            text-align: center;
+        }
+
+        .step-number {
+            width: 80px;
+            height: 80px;
+            background: var(--primary-gradient);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2rem;
+            font-weight: 700;
+            margin: 0 auto calc(var(--spacing-unit) * 4);
+            box-shadow: 0 8px 25px rgba(102, 126, 234, 0.3);
+        }
+
+        .step-title {
+            font-size: 2.5rem;
+            font-weight: 700;
+            margin-bottom: calc(var(--spacing-unit) * 3);
+            background: linear-gradient(135deg, var(--text-primary), var(--text-secondary));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .step-description {
+            font-size: 1.2rem;
+            color: var(--text-secondary);
+            max-width: 800px;
+            margin: 0 auto;
+        }
+
+        /* Problem Statement */
+        .problem-statement {
+            background: var(--glass-bg);
+            backdrop-filter: blur(20px);
+            border: 1px solid var(--glass-border);
+            border-left: 4px solid;
+            border-left-color: transparent;
+            border-image: var(--primary-gradient) 1;
+            padding: calc(var(--spacing-unit) * 6);
+            border-radius: var(--border-radius);
+            font-size: 1.15rem;
+            line-height: 1.8;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .problem-statement::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 4px;
+            height: 100%;
+            background: var(--primary-gradient);
+        }
+
+        /* Thinking Layout */
+        .thinking-layout {
+            display: grid;
+            grid-template-columns: 1fr 2fr;
+            gap: calc(var(--spacing-unit) * 6);
+            align-items: start;
+        }
+
+        .thinking-guide {
+            background: var(--glass-bg);
+            backdrop-filter: blur(20px);
+            border: 1px solid var(--glass-border);
+            border-radius: var(--border-radius);
+            padding: calc(var(--spacing-unit) * 6);
+            position: sticky;
+            top: calc(var(--spacing-unit) * 3);
+        }
+
+        .guide-title {
+            font-size: 1.4rem;
+            font-weight: 700;
+            margin-bottom: calc(var(--spacing-unit) * 4);
+            display: flex;
+            align-items: center;
+            gap: calc(var(--spacing-unit) * 2);
+        }
+
+        .guide-icon {
+            font-size: 1.2rem;
+        }
+
+        .guide-list {
+            list-style: none;
+        }
+
+        .guide-item {
+            padding: calc(var(--spacing-unit) * 3) 0;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            position: relative;
+            padding-left: calc(var(--spacing-unit) * 6);
+            color: var(--text-secondary);
+            transition: var(--transition);
+            cursor: pointer;
+        }
+
+        .guide-item:last-child {
+            border-bottom: none;
+        }
+
+        .guide-item::before {
+            content: '→';
+            position: absolute;
+            left: 0;
+            color: transparent;
+            background: var(--primary-gradient);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            font-weight: 700;
+            transition: var(--transition);
+        }
+
+        .guide-item:hover {
+            color: var(--text-primary);
+            padding-left: calc(var(--spacing-unit) * 8);
+        }
+
+        .guide-item:hover::before {
+            left: calc(var(--spacing-unit) * 2);
+        }
+
+        /* Thinking Area */
+        .thinking-area {
+            background: var(--glass-bg);
+            backdrop-filter: blur(20px);
+            border: 1px solid var(--glass-border);
+            border-radius: var(--border-radius);
+            padding: calc(var(--spacing-unit) * 6);
+            display: flex;
+            flex-direction: column;
+            gap: calc(var(--spacing-unit) * 4);
+            transition: var(--transition);
+            min-height: 400px;
+        }
+
+        .thinking-area:focus-within {
+            border-color: rgba(255, 255, 255, 0.3);
+            background: rgba(255, 255, 255, 0.08);
+            transform: scale(1.01);
+        }
+
+        .thinking-input {
+            width: 100%;
+            min-height: 250px;
+            border: none;
+            outline: none;
+            background: transparent;
+            color: var(--text-primary);
+            font-family: inherit;
+            font-size: 1.1rem;
+            line-height: 1.7;
+            resize: vertical;
+            transition: var(--transition);
+        }
+
+        .thinking-input::placeholder {
+            color: var(--text-muted);
+        }
+
+        .thinking-input:focus {
+            color: var(--text-primary);
+        }
+
+        /* Premium Buttons */
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: calc(var(--spacing-unit) * 2);
+            padding: calc(var(--spacing-unit) * 4) calc(var(--spacing-unit) * 8);
+            background: var(--primary-gradient);
+            color: var(--text-primary);
+            border: none;
+            border-radius: 50px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: var(--transition-bounce);
+            position: relative;
+            overflow: hidden;
+            text-decoration: none;
+            min-width: 200px;
+            box-shadow: 0 8px 25px rgba(102, 126, 234, 0.3);
+        }
+
+        .btn::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.3), transparent);
+            transition: left 0.6s ease;
+        }
+
+        .btn:hover {
+            transform: translateY(-3px) scale(1.05);
+            box-shadow: 0 15px 35px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn:hover::before {
+            left: 100%;
+        }
+
+        .btn:active {
+            transform: translateY(-1px) scale(1.02);
+        }
+
+        .btn-secondary {
+            background: var(--surface-elevated);
+            color: var(--text-primary);
+            border: 1px solid var(--glass-border);
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.3);
+        }
+
+        .btn-secondary:hover {
+            background: var(--surface-hover);
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.4);
+        }
+
+        .btn-icon {
+            font-size: 1rem;
+        }
+
+        /* Comparison View */
+        .comparison-container {
+            animation: fadeIn 1s ease;
+        }
+
+        .comparison-header {
+            text-align: center;
+            margin-bottom: calc(var(--spacing-unit) * 8);
+        }
+
+        .comparison-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: calc(var(--spacing-unit) * 6);
+            margin-bottom: calc(var(--spacing-unit) * 8);
+        }
+
+        .comparison-card {
+            background: var(--glass-bg);
+            backdrop-filter: blur(20px);
+            border: 1px solid var(--glass-border);
+            border-radius: var(--border-radius);
+            padding: calc(var(--spacing-unit) * 6);
+            transition: var(--transition);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .comparison-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+            border-radius: var(--border-radius) var(--border-radius) 0 0;
+        }
+
+        .user-card::before {
+            background: var(--primary-gradient);
+        }
+
+        .expert-card::before {
+            background: var(--accent-gradient);
+        }
+
+        .comparison-card:hover {
+            transform: translateY(-6px);
+            border-color: rgba(255, 255, 255, 0.3);
+        }
+
+        .card-header {
+            display: flex;
+            align-items: center;
+            gap: calc(var(--spacing-unit) * 3);
+            margin-bottom: calc(var(--spacing-unit) * 5);
+        }
+
+        .card-avatar {
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            font-size: 1.2rem;
+            color: var(--text-primary);
+        }
+
+        .user-avatar {
+            background: var(--primary-gradient);
+        }
+
+        .expert-avatar {
+            background: var(--accent-gradient);
+        }
+
+        .card-title {
+            font-size: 1.5rem;
+            font-weight: 700;
+            margin-bottom: calc(var(--spacing-unit) * 1);
+        }
+
+        .card-subtitle {
+            color: var(--text-secondary);
+            font-size: 0.95rem;
+        }
+
+        .analysis-section {
+            margin-bottom: calc(var(--spacing-unit) * 5);
+        }
+
+        .section-title {
+            font-size: 1.1rem;
+            font-weight: 600;
+            margin-bottom: calc(var(--spacing-unit) * 2);
+            color: var(--text-primary);
+        }
+
+        .section-content {
+            background: var(--surface-elevated);
+            padding: calc(var(--spacing-unit) * 4);
+            border-radius: var(--border-radius-sm);
+            font-size: 0.95rem;
+            line-height: 1.6;
+            color: var(--text-secondary);
+        }
+
+        /* Insights Panel */
+        .insights-panel {
+            background: var(--glass-bg);
+            backdrop-filter: blur(20px);
+            border: 1px solid var(--glass-border);
+            border-radius: var(--border-radius);
+            padding: calc(var(--spacing-unit) * 6);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .insights-panel::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: var(--success-gradient);
+            border-radius: var(--border-radius) var(--border-radius) 0 0;
+        }
+
+        .insights-title {
+            font-size: 1.8rem;
+            font-weight: 700;
+            margin-bottom: calc(var(--spacing-unit) * 5);
+            display: flex;
+            align-items: center;
+            gap: calc(var(--spacing-unit) * 3);
+            color: var(--text-primary);
+        }
+
+        .insights-icon {
+            font-size: 1.5rem;
+            background: var(--success-gradient);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .insight-item {
+            background: var(--surface-elevated);
+            border-radius: var(--border-radius-sm);
+            padding: calc(var(--spacing-unit) * 4);
+            margin-bottom: calc(var(--spacing-unit) * 3);
+            border-left: 4px solid transparent;
+            border-image: var(--success-gradient) 1;
+            position: relative;
+            overflow: hidden;
+            transition: var(--transition);
+        }
+
+        .insight-item::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 4px;
+            height: 100%;
+            background: var(--success-gradient);
+        }
+
+        .insight-item:hover {
+            background: var(--surface-hover);
+            transform: translateX(8px);
+        }
+
+        .insight-text {
+            font-size: 1.05rem;
+            line-height: 1.6;
+            color: var(--text-secondary);
+        }
+
+        /* Action Buttons */
+        .action-buttons {
+            display: flex;
+            gap: calc(var(--spacing-unit) * 4);
+            justify-content: center;
+            margin-top: calc(var(--spacing-unit) * 8);
+            flex-wrap: wrap;
+        }
+
+        /* Responsive Design */
+        @media (max-width: 1200px) {
+            .thinking-layout {
+                grid-template-columns: 1fr;
+                gap: calc(var(--spacing-unit) * 4);
+            }
+            
+            .thinking-guide {
+                position: static;
+                order: 2;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .app-container {
+                padding: calc(var(--spacing-unit) * 2);
+            }
+
+            .cases-grid {
+                grid-template-columns: 1fr;
+                gap: calc(var(--spacing-unit) * 3);
+                padding: calc(var(--spacing-unit) * 4);
+            }
+
+            .comparison-grid {
+                grid-template-columns: 1fr;
+                gap: calc(var(--spacing-unit) * 4);
+            }
+
+            .step-content {
+                padding: calc(var(--spacing-unit) * 4);
+            }
+
+            .app-stats {
+                flex-direction: column;
+                gap: calc(var(--spacing-unit) * 4);
+            }
+
+            .case-stats {
+                grid-template-columns: 1fr;
+                gap: calc(var(--spacing-unit) * 2);
+            }
+
+            .action-buttons {
+                flex-direction: column;
+                align-items: center;
+            }
+
+            .btn {
+                width: 100%;
+                max-width: 300px;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .progress-track {
+                padding: calc(var(--spacing-unit) * 1);
+            }
+
+            .progress-step {
+                width: 40px;
+                height: 40px;
+                font-size: 0.9rem;
+            }
+
+            .step-title {
+                font-size: 2rem;
+            }
+
+            .dashboard-title {
+                font-size: 2rem;
+            }
+        }
+
+        /* Animations */
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(50px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes slideInRight {
+            from {
+                opacity: 0;
+                transform: translateX(100px);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        @keyframes pulse {
+            0%, 100% { 
+                transform: scale(1);
+                opacity: 1;
+            }
+            50% { 
+                transform: scale(1.05);
+                opacity: 0.8;
+            }
+        }
+
+        /* Utility Classes */
+        .hidden {
+            display: none !important;
+        }
+
+        .text-gradient {
+            background: var(--primary-gradient);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        /* Accessibility */
+        @media (prefers-reduced-motion: reduce) {
+            *, *::before, *::after {
+                animation-duration: 0.01ms !important;
+                animation-iteration-count: 1 !important;
+                transition-duration: 0.01ms !important;
+                scroll-behavior: auto !important;
+            }
+        }
+
+        /* Focus States */
+        .btn:focus,
+        .thinking-input:focus,
+        .breadcrumb-link:focus {
+            outline: 2px solid rgba(255, 255, 255, 0.5);
+            outline-offset: 2px;
+        }
+
+        /* High Contrast Mode */
+        @media (prefers-contrast: high) {
+            :root {
+                --text-primary: #ffffff;
+                --text-secondary: #e5e5e5;
+                --glass-border: rgba(255, 255, 255, 0.5);
+            }
+        }
+
+        /* Dark Mode Adjustments */
+        @media (prefers-color-scheme: light) {
+            :root {
+                --dark-gradient: linear-gradient(135deg, #f8fafc 0%, #e2e8f0 100%);
+                --text-primary: #1a202c;
+                --text-secondary: rgba(26, 32, 44, 0.7);
+                --text-muted: rgba(26, 32, 44, 0.5);
+                --glass-bg: rgba(255, 255, 255, 0.8);
+                --surface-elevated: rgba(0, 0, 0, 0.05);
+                --surface-hover: rgba(0, 0, 0, 0.08);
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Mesh Background -->
+    <div class="mesh-gradient"></div>
+    
+    <!-- Floating Orbs -->
+    <div class="orb orb-1"></div>
+    <div class="orb orb-2"></div>
+    <div class="orb orb-3"></div>
+
+    <!-- Loading Screen -->
+    <div id="loadingScreen" class="loading-screen">
+        <div class="loading-logo"></div>
+        <div class="loading-spinner"></div>
+        <div class="loading-text">Strategic Mind</div>
+        <div class="loading-subtitle">Initializing premium learning experience...</div>
+    </div>
+
+    <div class="app-container">
+        <!-- App Header -->
+        <header class="app-header">
+            <h1 class="app-title">Strategic Mind</h1>
+            <p class="app-subtitle">Master strategic thinking with personalized AI coaching</p>
+            
+            <div class="app-stats">
+                <div class="stat-item">
+                    <span class="stat-number">10K+</span>
+                    <span class="stat-label">Professionals Trained</span>
+                </div>
+                <div class="stat-item">
+                    <span class="stat-number">95%</span>
+                    <span class="stat-label">Success Rate</span>
+                </div>
+                <div class="stat-item">
+                    <span class="stat-number">50+</span>
+                    <span class="stat-label">Case Studies</span>
+                </div>
+            </div>
+        </header>
+
+        <!-- Dashboard -->
+        <div id="dashboard" class="glass-card dashboard">
+            <div class="dashboard-header">
+                <h2 class="dashboard-title">Choose Your Challenge</h2>
+                <p class="dashboard-subtitle">Each case is meticulously crafted to develop specific strategic thinking skills through real-world scenarios</p>
+            </div>
+            
+            <div class="cases-grid">
+                <div class="case-card" onclick="startCase('market-entry')">
+                    <div class="case-badge">
+                        <span class="case-icon">🌍</span>
+                        <span>Market Strategy</span>
+                    </div>
+                    <h3 class="case-title">Global Coffee Expansion</h3>
+                    <p class="case-description">Navigate the complexities of international market entry as a European premium coffee chain considers expanding into Japan. Master cultural adaptation, competitive analysis, and strategic positioning.</p>
+                    <div class="case-stats">
+                        <div class="case-stat-item">
+                            <span>⏱️</span>
+                            <span>25-30 min</span>
+                        </div>
+                        <div class="case-stat-item">
+                            <span>🎯</span>
+                            <span>Market Analysis</span>
+                        </div>
+                        <div class="case-stat-item">
+                            <span>📊</span>
+                            <span>Intermediate</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="case-card" onclick="startCase('profitability')">
+                    <div class="case-badge">
+                        <span class="case-icon">💰</span>
+                        <span>Profitability Crisis</span>
+                    </div>
+                    <h3 class="case-title">Airline Turnaround</h3>
+                    <p class="case-description">Diagnose and solve a complex profitability crisis at a major airline. Apply advanced analytical frameworks to identify root causes and develop comprehensive recovery strategies.</p>
+                    <div class="case-stats">
+                        <div class="case-stat-item">
+                            <span>⏱️</span>
+                            <span>30-35 min</span>
+                        </div>
+                        <div class="case-stat-item">
+                            <span>🎯</span>
+                            <span>Cost Analysis</span>
+                        </div>
+                        <div class="case-stat-item">
+                            <span>📈</span>
+                            <span>Advanced</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="case-card" onclick="startCase('innovation')">
+                    <div class="case-badge">
+                        <span class="case-icon">⚡</span>
+                        <span>Innovation Strategy</span>
+                    </div>
+                    <h3 class="case-title">Electric Vehicle Launch</h3>
+                    <p class="case-description">Lead a traditional automaker's entry into the electric vehicle market. Develop differentiated positioning, go-to-market strategies, and launch execution in a rapidly evolving industry.</p>
+                    <div class="case-stats">
+                        <div class="case-stat-item">
+                            <span>⏱️</span>
+                            <span>20-25 min</span>
+                        </div>
+                        <div class="case-stat-item">
+                            <span>🎯</span>
+                            <span>Product Launch</span>
+                        </div>
+                        <div class="case-stat-item">
+                            <span>🌱</span>
+                            <span>Beginner</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Case Interface -->
+        <div id="caseInterface" class="glass-card case-interface hidden">
+            <div class="case-header">
+                <div class="breadcrumb">
+                    <a class="breadcrumb-link" onclick="returnToDashboard()">Dashboard</a>
+                    <span class="breadcrumb-separator">›</span>
+                    <span id="currentCaseName">Case Study</span>
+                </div>
+                <h2 id="caseTitle" class="dashboard-title">Case Study</h2>
+                <div class="progress-container">
+                    <div class="progress-track">
+                        <div class="progress-step active" id="step1">1</div>
+                        <div class="progress-connector" id="connector1"></div>
+                        <div class="progress-step" id="step2">2</div>
+                        <div class="progress-connector" id="connector2"></div>
+                        <div class="progress-step" id="step3">3</div>
+                        <div class="progress-connector" id="connector3"></div>
+                        <div class="progress-step" id="step4">4</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Step 1: Problem Understanding -->
+            <div id="problemStep" class="step-content">
+                <div class="step-header">
+                    <div class="step-number">1</div>
+                    <h3 class="step-title">Understand the Challenge</h3>
+                    <p class="step-description">Begin by thoroughly analyzing the business situation and identifying the key strategic questions that need to be addressed.</p>
+                </div>
+                
+                <div class="problem-statement" id="problemStatement"></div>
+                
+                <div class="thinking-layout">
+                    <div class="thinking-guide">
+                        <h4 class="guide-title">
+                            <span class="guide-icon">💡</span>
+                            <span>Strategic Framework</span>
+                        </h4>
+                        <ul class="guide-list">
+                            <li class="guide-item">What is the core business question?</li>
+                            <li class="guide-item">Who are the key stakeholders?</li>
+                            <li class="guide-item">What defines success here?</li>
+                            <li class="guide-item">What constraints should we consider?</li>
+                            <li class="guide-item">What additional context do we need?</li>
+                        </ul>
+                    </div>
+                    
+                    <div class="thinking-area">
+                        <textarea 
+                            id="problemThinking" 
+                            class="thinking-input" 
+                            placeholder="Share your initial thoughts on this business challenge. What stands out to you? What questions would you ask to better understand the situation?"
+                        ></textarea>
+                        <button class="btn" onclick="nextStep(1)">
+                            <span>Continue to Framework</span>
+                            <span class="btn-icon">→</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Step 2: Framework Development -->
+            <div id="frameworkStep" class="step-content hidden">
+                <div class="step-header">
+                    <div class="step-number">2</div>
+                    <h3 class="step-title">Structure Your Analysis</h3>
+                    <p class="step-description">Develop a comprehensive framework to systematically analyze this challenge and ensure you cover all critical aspects.</p>
+                </div>
+                
+                <div class="thinking-layout">
+                    <div class="thinking-guide">
+                        <h4 class="guide-title">
+                            <span class="guide-icon">🏗️</span>
+                            <span>Analysis Structure</span>
+                        </h4>
+                        <ul class="guide-list">
+                            <li class="guide-item">Break down into logical components</li>
+                            <li class="guide-item">Ensure components don't overlap</li>
+                            <li class="guide-item">Make sure nothing important is missed</li>
+                            <li class="guide-item">Prioritize the most impactful areas</li>
+                            <li class="guide-item">Consider what data you'd need</li>
+                        </ul>
+                    </div>
+                    
+                    <div class="thinking-area">
+                        <textarea 
+                            id="frameworkThinking" 
+                            class="thinking-input" 
+                            placeholder="How would you structure your analysis of this problem? What are the key areas to investigate? What framework or approach would you use?"
+                        ></textarea>
+                        <button class="btn" onclick="nextStep(2)">
+                            <span>Continue to Analysis</span>
+                            <span class="btn-icon">→</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Step 3: Analysis & Insights -->
+            <div id="analysisStep" class="step-content hidden">
+                <div class="step-header">
+                    <div class="step-number">3</div>
+                    <h3 class="step-title">Develop Key Insights</h3>
+                    <p class="step-description">Apply your framework to generate meaningful insights that will drive your strategic recommendations.</p>
+                </div>
+                
+                <div class="thinking-layout">
+                    <div class="thinking-guide">
+                        <h4 class="guide-title">
+                            <span class="guide-icon">🔍</span>
+                            <span>Insight Development</span>
+                        </h4>
+                        <ul class="guide-list">
+                            <li class="guide-item">What hypotheses would you test?</li>
+                            <li class="guide-item">What evidence would support/refute them?</li>
+                            <li class="guide-item">What patterns might emerge from data?</li>
+                            <li class="guide-item">What are the key trade-offs?</li>
+                            <li class="guide-item">What risks need consideration?</li>
+                        </ul>
+                    </div>
+                    
+                    <div class="thinking-area">
+                        <textarea 
+                            id="analysisThinking" 
+                            class="thinking-input" 
+                            placeholder="Based on your framework, what insights do you expect to discover? What would your analysis likely reveal about this situation?"
+                        ></textarea>
+                        <button class="btn" onclick="nextStep(3)">
+                            <span>Continue to Recommendations</span>
+                            <span class="btn-icon">→</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Step 4: Recommendations -->
+            <div id="recommendationStep" class="step-content hidden">
+                <div class="step-header">
+                    <div class="step-number">4</div>
+                    <h3 class="step-title">Craft Your Strategy</h3>
+                    <p class="step-description">Synthesize your analysis into clear, actionable recommendations that address the core business challenge.</p>
+                </div>
+                
+                <div class="thinking-layout">
+                    <div class="thinking-guide">
+                        <h4 class="guide-title">
+                            <span class="guide-icon">🎯</span>
+                            <span>Strategic Recommendations</span>
+                        </h4>
+                        <ul class="guide-list">
+                            <li class="guide-item">What's your primary recommendation?</li>
+                            <li class="guide-item">What evidence supports this choice?</li>
+                            <li class="guide-item">How would you implement it?</li>
+                            <li class="guide-item">What outcomes do you expect?</li>
+                            <li class="guide-item">How would you mitigate risks?</li>
+                        </ul>
+                    </div>
+                    
+                    <div class="thinking-area">
+                        <textarea 
+                            id="recommendationThinking" 
+                            class="thinking-input" 
+                            placeholder="What's your strategic recommendation? How would you present this to senior leadership? Consider implementation, timeline, and success metrics."
+                        ></textarea>
+                        <button class="btn" onclick="showExpertComparison()">
+                            <span>Compare with Expert Analysis</span>
+                            <span class="btn-icon">🎓</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Expert Comparison -->
+        <div id="expertComparison" class="glass-card comparison-container hidden">
+            <div class="case-header">
+                <div class="breadcrumb">
+                    <a class="breadcrumb-link" onclick="returnToDashboard()">Dashboard</a>
+                    <span class="breadcrumb-separator">›</span>
+                    <span>Expert Analysis</span>
+                </div>
+                <h2 class="dashboard-title">Expert vs Your Approach</h2>
+            </div>
+
+            <div class="step-content">
+                <div class="comparison-header">
+                    <h3 class="step-title">Side-by-Side Analysis</h3>
+                    <p class="step-description">See how your strategic thinking compares to expert-level consulting approaches and identify opportunities for growth.</p>
+                </div>
+
+                <div class="comparison-grid">
+                    <div class="comparison-card user-card">
+                        <div class="card-header">
+                            <div class="card-avatar user-avatar">You</div>
+                            <div>
+                                <h4 class="card-title">Your Approach</h4>
+                                <p class="card-subtitle">Your strategic thinking process</p>
+                            </div>
+                        </div>
+                        <div id="userAnalysis"></div>
+                    </div>
+
+                    <div class="comparison-card expert-card">
+                        <div class="card-header">
+                            <div class="card-avatar expert-avatar">★</div>
+                            <div>
+                                <h4 class="card-title">Expert Consultant</h4>
+                                <p class="card-subtitle">Senior partner-level analysis</p>
+                            </div>
+                        </div>
+                        <div id="expertAnalysis"></div>
+                    </div>
+                </div>
+
+                <div class="insights-panel">
+                    <h3 class="insights-title">
+                        <span class="insights-icon">💡</span>
+                        <span>Key Learning Insights</span>
+                    </h3>
+                    <div id="learningInsights"></div>
+                </div>
+
+                <div class="action-buttons">
+                    <button class="btn btn-secondary" onclick="returnToDashboard()">
+                        <span class="btn-icon">←</span>
+                        <span>Back to Cases</span>
+                    </button>
+                    <button class="btn" onclick="startNewCase()">
+                        <span>Try Another Challenge</span>
+                        <span class="btn-icon">→</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Enhanced Application State Management
+        class StrategicMindApp {
+            constructor() {
+                this.currentStep = 1;
+                this.currentCase = '';
+                this.userInputs = {};
+                this.startTime = null;
+                this.analytics = {
+                    sessionId: this.generateSessionId(),
+                    interactions: []
+                };
+                this.init();
+            }
+
+            generateSessionId() {
+                return Math.random().toString(36).substring(2, 15) + Math.random().toString(36).substring(2, 15);
+            }
+
+            init() {
+                this.setupEventListeners();
+                this.createParticleEffects();
+                this.initializeLoadingSequence();
+            }
+
+            setupEventListeners() {
+                // Keyboard shortcuts
+                document.addEventListener('keydown', (e) => {
+                    if (e.key === 'Escape') this.returnToDashboard();
+                    if (e.ctrlKey && e.key === 'Enter') this.handleQuickSubmit();
+                });
+
+                // Auto-save functionality
+                const textareas = ['problemThinking', 'frameworkThinking', 'analysisThinking', 'recommendationThinking'];
+                textareas.forEach(id => {
+                    const element = document.getElementById(id);
+                    if (element) {
+                        element.addEventListener('input', (e) => {
+                            this.userInputs[id] = e.target.value;
+                            this.saveToStorage();
+                        });
+                    }
+                });
+
+                // Intersection Observer for animations
+                this.setupIntersectionObserver();
+            }
+
+            setupIntersectionObserver() {
+                const observer = new IntersectionObserver(
+                    (entries) => {
+                        entries.forEach(entry => {
+                            if (entry.isIntersecting) {
+                                entry.target.style.opacity = '1';
+                                entry.target.style.transform = 'translateY(0)';
+                            }
+                        });
+                    },
+                    { threshold: 0.1, rootMargin: '0px 0px -50px 0px' }
+                );
+
+                document.querySelectorAll('.case-card, .glass-card').forEach(el => {
+                    el.style.opacity = '0';
+                    el.style.transform = 'translateY(30px)';
+                    el.style.transition = 'opacity 0.8s cubic-bezier(0.25, 0.46, 0.45, 0.94), transform 0.8s cubic-bezier(0.25, 0.46, 0.45, 0.94)';
+                    observer.observe(el);
+                });
+            }
+
+            createParticleEffects() {
+                const container = document.body;
+                const particleCount = 30;
+
+                for (let i = 0; i < particleCount; i++) {
+                    const particle = document.createElement('div');
+                    particle.style.cssText = `
+                        position: fixed;
+                        width: ${Math.random() * 6 + 2}px;
+                        height: ${Math.random() * 6 + 2}px;
+                        background: rgba(255, 255, 255, 0.1);
+                        border-radius: 50%;
+                        left: ${Math.random() * 100}vw;
+                        top: ${Math.random() * 100}vh;
+                        pointer-events: none;
+                        z-index: -1;
+                        animation: float ${Math.random() * 10 + 10}s ease-in-out infinite;
+                        animation-delay: ${Math.random() * 5}s;
+                    `;
+                    container.appendChild(particle);
+                }
+            }
+
+            initializeLoadingSequence() {
+                setTimeout(() => {
+                    document.getElementById('loadingScreen').classList.add('hidden');
+                    this.trackInteraction('app_loaded');
+                }, 2500);
+            }
+
+            // Case Data with Enhanced Content
+            getCaseData() {
+                return {
+                    'market-entry': {
+                        name: 'Global Coffee Expansion',
+                        title: 'Premium Coffee Chain - Japan Market Entry Strategy',
+                        problem: `BlueCup Coffee, a successful European premium coffee chain with 500+ stores across 12 countries, is considering entering the Japanese market. Known for their artisanal coffee, premium pricing (30% above competitors), and sophisticated European café atmosphere, they've built a loyal customer base of urban professionals aged 25-45.
+
+The Japanese coffee market is worth $15B annually, with Starbucks holding 25% market share. Local chains like Doutor and Tully's dominate with different positioning - convenience and value respectively. BlueCup's CEO believes Japan represents their biggest growth opportunity in Asia, but recent European expansion attempts in similar markets showed mixed results.
+
+The company is prepared to invest $50M over 3 years but needs a comprehensive entry strategy. Success would mean achieving 2% market share and positive unit economics within 24 months.`,
+                        
+                        expert: {
+                            problem: `Expert immediately clarifies the real question: This isn't just about WHETHER to enter Japan, but HOW to enter successfully given their premium positioning. I'd probe deeper on their European expansion "mixed results" - what worked, what didn't, and why. Key questions: What specifically drove their European success? How does their brand value proposition translate across cultures? What's their risk tolerance and exit strategy if initial results underperform?`,
+                            
+                            framework: `Market Entry Framework with 4 pillars: (1) MARKET ATTRACTIVENESS - Market size/growth, competitive landscape, customer segmentation, cultural fit assessment (2) COMPETITIVE ADVANTAGE - Brand differentiation sustainability, operational capabilities, supply chain readiness (3) ENTRY STRATEGY - Market entry mode (flagship vs partnership), location strategy, pricing positioning, timeline and milestones (4) FINANCIAL VIABILITY - Investment requirements by phase, revenue projections with sensitivity analysis, break-even timeline, ROI scenarios`,
+                            
+                            analysis: `Critical insights would emerge: Japan's coffee culture emphasizes quality and ritual, aligning with premium positioning. However, convenience store coffee (konbini) has disrupted traditional patterns. Real estate costs in prime Tokyo locations are 40% higher than major European cities. Japanese consumers value omotenashi (hospitality) - service standards must exceed European levels. Local partnerships crucial for supply chain (importing regulations complex) and talent acquisition. Seasonal menu adaptation necessary (summer ice coffee preference). Digital payment integration essential (cash culture declining among target demographic).`,
+                            
+                            recommendation: `Phased market entry: PHASE 1 (Months 1-6): Strategic partnership with established Japanese retail/real estate firm, establish supply chain and regulatory compliance. PHASE 2 (Months 6-18): Launch 3 flagship stores in premium Tokyo districts (Shibuya, Ginza, Roppongi), heavy investment in staff training for Japanese service standards, localized menu development. PHASE 3 (Months 18-30): Scale to 15 locations if flagship metrics hit targets (¥2M+ monthly revenue per store, 65%+ customer satisfaction). Success metrics: Store-level unit economics positive by month 12, brand awareness 15%+ in target demographic by month 18.`
+                        },
+                        
+                        insights: [
+                            "Market entry requires balancing global brand consistency with local market adaptation",
+                            "Cultural factors often outweigh pure market size metrics in success prediction", 
+                            "Pilot strategies with clear success metrics reduce risk while generating valuable market intelligence",
+                            "Premium positioning requires exceptional execution - especially in service-oriented cultures like Japan",
+                            "Local partnerships can accelerate learning curve and reduce operational risks significantly"
+                        ]
+                    },
+
+                    'profitability': {
+                        name: 'Airline Turnaround',
+                        title: 'Major Airline - Profitability Crisis Analysis', 
+                        problem: `SkyWings Airlines, a major domestic carrier with 200 aircraft serving 300 routes, has experienced a dramatic profit decline from $800M to $480M over the past two years. Despite maintaining relatively stable passenger numbers (45M annually), the company is under intense board pressure to reverse this trend.
+
+The airline operates in a competitive market with 3 major competitors, employs 25,000 people, and has historically been profitable due to strong operational efficiency and premium route portfolio. Recent industry challenges include rising fuel costs, increased competition from low-cost carriers, and changing business travel patterns.
+
+Management suspects operational inefficiencies but needs objective analysis to identify root causes and develop a comprehensive turnaround strategy. The CEO has committed to the board that profitability will return to $700M+ within 18 months.`,
+                        
+                        expert: {
+                            problem: `Expert structures this as classic profitability decline: Revenue (Price × Volume × Mix) vs Costs (Fixed + Variable). Key clarifications needed: When they say "stable passenger numbers," is that total passengers or passengers per route? What's their load factor trend? How does their cost structure compare to competitors? I'd want to understand their route portfolio changes - any new routes or discontinued ones? What operational changes occurred in the past 2 years?`,
+                            
+                            framework: `Profitability Tree Analysis: (1) REVENUE DECLINE ANALYSIS - Route profitability analysis, pricing pressure assessment, passenger mix changes (premium vs economy), seasonal/competitive impacts (2) COST INCREASE ANALYSIS - Fuel cost impacts vs competitors, labor cost inflation, maintenance cost trends, facilities/overhead changes (3) OPERATIONAL EFFICIENCY - Load factor trends, aircraft utilization rates, turnaround times, on-time performance impacts (4) COMPETITIVE POSITION - Market share changes, competitor actions, pricing strategy effectiveness`,
+                            
+                            analysis: `Key findings would likely reveal: Fuel costs increased 25% but competitors maintained better margins through hedging strategies. Route profitability analysis shows 15% of routes are unprofitable, dragging down overall performance. Premium passenger mix declined 20% as business travel patterns shifted post-pandemic. Aircraft utilization dropped 8% due to longer turnaround times and operational delays. Maintenance costs per aircraft increased 15% above industry average due to aging fleet. Labor costs increased above industry benchmarks due to recent union negotiations. Operational metrics like on-time performance deteriorated, affecting premium customer retention.`,
+                            
+                            recommendation: `Three-horizon turnaround plan: IMMEDIATE (0-6 months): Discontinue 12 lowest-performing routes, implement dynamic pricing optimization, negotiate fuel hedging strategy, improve operational efficiency targets (reduce turnaround time by 10 minutes average). MEDIUM-TERM (6-18 months): Fleet optimization - retire 15 oldest aircraft, renegotiate supplier contracts, launch premium service enhancement program, implement digital transformation for operational efficiency. LONG-TERM (12-24 months): Route portfolio optimization, strategic partnerships evaluation, loyalty program enhancement. Target: Return to $700M profitability through $180M cost reduction and $140M revenue optimization.`
+                        },
+                        
+                        insights: [
+                            "Profitability issues typically stem from both revenue pressure and cost inflation - rarely just one factor",
+                            "Route-level profitability analysis often reveals significant optimization opportunities",
+                            "Operational metrics directly translate to financial performance in airline industry",
+                            "Industry benchmarking essential to separate company-specific issues from market-wide challenges",
+                            "Successful turnarounds require both immediate cost actions and medium-term strategic repositioning"
+                        ]
+                    },
+
+                    'innovation': {
+                        name: 'Electric Vehicle Launch',
+                        title: 'Traditional Automaker - Electric Vehicle Launch Strategy',
+                        problem: `AutoTech Motors, a well-established automaker with 80 years of history and strong brand recognition, is launching their first mass-market electric vehicle, the EcoVolt sedan. After investing $2B in R&D and manufacturing capabilities, they're entering a crowded EV market dominated by Tesla (30% share), with established competitors and numerous startups competing aggressively.
+
+The EcoVolt has competitive specifications (350-mile range, $45,000 price point) and leverages AutoTech's reputation for reliability and safety. However, the company lacks experience in EV-specific areas like charging infrastructure, battery technology marketing, and direct-to-consumer sales approaches that many EV brands favor.
+
+The goal is ambitious: sell 100,000 units in the first two years while establishing AutoTech as a credible EV player. The automotive market is rapidly evolving, with EV adoption accelerating and government incentives supporting the transition.`,
+                        
+                        expert: {
+                            problem: `Expert would first clarify success metrics beyond volume - market share goals, profitability timeline, brand positioning objectives in EV space. Critical questions: What makes EcoVolt differentiated beyond specs? Who is the target customer - EV early adopters or mainstream consumers considering their first EV? How does this fit AutoTech's overall electrification strategy? What's their risk tolerance for cannibalizing existing ICE vehicle sales?`,
+                            
+                            framework: `Product Launch Framework: (1) MARKET ANALYSIS - EV market segmentation, customer journey mapping, competitive positioning analysis, adoption barriers identification (2) PRODUCT STRATEGY - Differentiation strategy, pricing positioning, feature prioritization, brand positioning in EV category (3) GO-TO-MARKET STRATEGY - Distribution channel optimization, marketing approach, launch timing and geography, partnership strategy (4) SUCCESS ENABLEMENT - Customer education programs, charging infrastructure strategy, post-purchase experience, success metrics and milestones`,
+                            
+                            analysis: `Key insights: EV adoption driven by different motivations - early adopters seek performance/technology, mainstream consumers prioritize reliability/value. AutoTech's traditional dealer network may lack EV expertise and enthusiasm. Charging anxiety remains primary barrier for target demographic. Government incentives create time-sensitive purchase decisions. Brand perception in EV space differs from traditional automotive - sustainability and innovation matter more than heritage. Customer education crucial - traditional car buyers unfamiliar with EV ownership experience. Service and maintenance model requires adaptation.`,
+                            
+                            recommendation: `Multi-phase launch strategy: FOUNDATION (Months 1-6): Intensive dealer education program, charging partnership announcements (ChargePoint, EVgo), create dedicated EV brand identity within AutoTech portfolio. LAUNCH (Months 6-12): Targeted launch in 15 metropolitan markets with strong charging infrastructure, focus marketing on reliability and AutoTech heritage applied to EV technology, comprehensive customer education program including test drive campaigns. SCALE (Months 12-24): National expansion based on infrastructure readiness, launch second EV model, evaluate direct-sales pilot program. Success metrics: 25,000 units Year 1, 75,000 units Year 2, 85%+ customer satisfaction, 40%+ consideration among EV shoppers.`
+                        },
+                        
+                        insights: [
+                            "Product launches in emerging categories require different strategies than traditional line extensions",
+                            "Customer education becomes critical when introducing unfamiliar technology to mainstream markets",
+                            "Distribution channel capabilities must evolve to match new product category requirements",
+                            "Brand positioning in new categories may need to emphasize different attributes than established equity",
+                            "Success metrics should balance volume goals with market share and profitability considerations"
+                        ]
+                    }
+                };
+            }
+
+            startCase(caseId) {
+                this.currentCase = caseId;
+                this.currentStep = 1;
+                this.userInputs = {};
+                this.startTime = Date.now();
+                
+                document.getElementById('dashboard').classList.add('hidden');
+                document.getElementById('caseInterface').classList.remove('hidden');
+                
+                const caseData = this.getCaseData()[caseId];
+                document.getElementById('currentCaseName').textContent = caseData.name;
+                document.getElementById('caseTitle').textContent = caseData.title;
+                document.getElementById('problemStatement').textContent = caseData.problem;
+                
+                this.resetProgress();
+                this.showStep(1);
+                this.trackInteraction('case_started', { caseId });
+            }
+
+            nextStep(stepNumber) {
+                const inputIds = ['problemThinking', 'frameworkThinking', 'analysisThinking', 'recommendationThinking'];
+                if (inputIds[stepNumber - 1]) {
+                    this.userInputs[inputIds[stepNumber - 1]] = document.getElementById(inputIds[stepNumber - 1]).value;
+                }
+                
+                document.getElementById(`step${stepNumber}`).className = 'progress-step completed';
+                document.getElementById(`connector${stepNumber}`).classList.add('completed');
+                
+                if (stepNumber < 4) {
+                    const nextStepNum = stepNumber + 1;
+                    document.getElementById(`step${nextStepNum}`).classList.add('active');
+                    this.currentStep = nextStepNum;
+                    this.showStep(nextStepNum);
+                }
+                
+                this.trackInteraction('step_completed', { step: stepNumber });
+            }
+
+            showStep(stepNumber) {
+                const steps = ['problemStep', 'frameworkStep', 'analysisStep', 'recommendationStep'];
+                steps.forEach((step, index) => {
+                    const element = document.getElementById(step);
+                    if (element) {
+                        element.classList.toggle('hidden', index + 1 !== stepNumber);
+                    }
+                });
+            }
+
+            resetProgress() {
+                for (let i = 1; i <= 4; i++) {
+                    const step = document.getElementById(`step${i}`);
+                    const connector = document.getElementById(`connector${i}`);
+                    if (step) {
+                        step.className = 'progress-step';
+                        if (i === 1) step.classList.add('active');
+                    }
+                    if (connector) {
+                        connector.classList.remove('completed');
+                    }
+                }
+            }
+
+            showExpertComparison() {
+                this.userInputs['recommendationThinking'] = document.getElementById('recommendationThinking')?.value || '';
+                
+                document.getElementById('step4').className = 'progress-step completed';
+                document.getElementById('caseInterface').classList.add('hidden');
+                document.getElementById('expertComparison').classList.remove('hidden');
+                
+                this.populateComparison();
+                this.trackInteraction('expert_comparison_viewed');
+            }
+
+            populateComparison() {
+                const caseData = this.getCaseData()[this.currentCase];
+                
+                // Populate user analysis
+                const userHtml = this.generateAnalysisHTML(this.userInputs, 'user');
+                document.getElementById('userAnalysis').innerHTML = userHtml;
+
+                // Populate expert analysis
+                const expertHtml = this.generateExpertAnalysisHTML(caseData.expert);
+                document.getElementById('expertAnalysis').innerHTML = expertHtml;
+
+                // Populate insights
+                const insightsHtml = caseData.insights.map(insight => 
+                    `<div class="insight-item">
+                        <div class="insight-text">${insight}</div>
+                    </div>`
+                ).join('');
+                document.getElementById('learningInsights').innerHTML = insightsHtml;
+            }
+
+            generateAnalysisHTML(inputs, type) {
+                const sections = [
+                    { key: 'problemThinking', title: 'Problem Understanding' },
+                    { key: 'frameworkThinking', title: 'Framework' },
+                    { key: 'analysisThinking', title: 'Analysis' },
+                    { key: 'recommendationThinking', title: 'Recommendation' }
+                ];
+
+                return sections.map(section => `
+                    <div class="analysis-section">
+                        <h5 class="section-title">${section.title}</h5>
+                        <div class="section-content">
+                            ${inputs[section.key] || 'No input provided'}
+                        </div>
+                    </div>
+                `).join('');
+            }
+
+            generateExpertAnalysisHTML(expertData) {
+                const sections = [
+                    { key: 'problem', title: 'Problem Understanding' },
+                    { key: 'framework', title: 'Framework' },
+                    { key: 'analysis', title: 'Analysis' },
+                    { key: 'recommendation', title: 'Recommendation' }
+                ];
+
+                return sections.map(section => `
+                    <div class="analysis-section">
+                        <h5 class="section-title">${section.title}</h5>
+                        <div class="section-content">
+                            ${expertData[section.key]}
+                        </div>
+                    </div>
+                `).join('');
+            }
+
+            returnToDashboard() {
+                document.getElementById('caseInterface').classList.add('hidden');
+                document.getElementById('expertComparison').classList.add('hidden');
+                document.getElementById('dashboard').classList.remove('hidden');
+                
+                // Clear inputs
+                ['problemThinking', 'frameworkThinking', 'analysisThinking', 'recommendationThinking'].forEach(id => {
+                    const element = document.getElementById(id);
+                    if (element) element.value = '';
+                });
+                
+                this.trackInteraction('returned_to_dashboard');
+            }
+
+            startNewCase() {
+                document.getElementById('expertComparison').classList.add('hidden');
+                document.getElementById('dashboard').classList.remove('hidden');
+                this.trackInteraction('new_case_requested');
+            }
+
+            handleQuickSubmit() {
+                const activeButton = document.querySelector('.step-content:not(.hidden) .btn:not(.btn-secondary)');
+                if (activeButton) activeButton.click();
+            }
+
+            saveToStorage() {
+                const data = {
+                    currentCase: this.currentCase,
+                    currentStep: this.currentStep,
+                    userInputs: this.userInputs,
+                    timestamp: Date.now()
+                };
+                this.savedData = data;
+            }
+
+            trackInteraction(event, data = {}) {
+                this.analytics.interactions.push({
+                    event,
+                    data,
+                    timestamp: Date.now(),
+                    step: this.currentStep,
+                    case: this.currentCase
+                });
+            }
+        }
+
+        // Initialize the application
+        const app = new StrategicMindApp();
+
+        // Global functions for onclick handlers
+        function startCase(caseId) {
+            app.startCase(caseId);
+        }
+
+        function nextStep(stepNumber) {
+            app.nextStep(stepNumber);
+        }
+
+        function showExpertComparison() {
+            app.showExpertComparison();
+        }
+
+        function returnToDashboard() {
+            app.returnToDashboard();
+        }
+
+        function startNewCase() {
+            app.startNewCase();
+        }
+
+        // Enhanced features for premium experience
+        document.addEventListener('DOMContentLoaded', function() {
+            document.documentElement.style.scrollBehavior = 'smooth';
+            
+            window.addEventListener('resize', debounce(() => {
+                app.handleResize?.();
+            }, 250));
+
+            if ('requestIdleCallback' in window) {
+                requestIdleCallback(() => {
+                    app.preloadContent?.();
+                });
+            }
+
+            window.addEventListener('error', (event) => {
+                console.error('Application error:', event.error);
+                app.trackInteraction('error', { 
+                    message: event.error.message,
+                    stack: event.error.stack 
+                });
+            });
+        });
+
+        // Utility functions
+        function debounce(func, wait) {
+            let timeout;
+            return function executedFunction(...args) {
+                const later = () => {
+                    clearTimeout(timeout);
+                    func(...args);
+                };
+                clearTimeout(timeout);
+                timeout = setTimeout(later, wait);
+            };
+        }
+
+        function throttle(func, limit) {
+            let inThrottle;
+            return function() {
+                const args = arguments;
+                const context = this;
+                if (!inThrottle) {
+                    func.apply(context, args);
+                    inThrottle = true;
+                    setTimeout(() => inThrottle = false, limit);
+                }
+            };
+        }
+
+        // Performance monitoring
+        if ('PerformanceObserver' in window) {
+            const observer = new PerformanceObserver((list) => {
+                list.getEntries().forEach((entry) => {
+                    if (entry.entryType === 'measure') {
+                        app.trackInteraction('performance', {
+                            name: entry.name,
+                            duration: entry.duration
+                        });
+                    }
+                });
+            });
+            observer.observe({ entryTypes: ['measure'] });
+        }
+
+        // Advanced interaction tracking
+        document.addEventListener('click', (e) => {
+            if (e.target.closest('.case-card')) {
+                app.trackInteraction('case_card_clicked', {
+                    caseId: e.target.closest('.case-card').onclick.toString().match(/'([^']+)'/)?.[1]
+                });
+            }
+        });
+
+        // Accessibility enhancements
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Tab') {
+                document.body.classList.add('keyboard-navigation');
+            }
+        });
+
+        document.addEventListener('mousedown', () => {
+            document.body.classList.remove('keyboard-navigation');
+        });
+
+        // Touch gesture support for mobile
+        let touchStartY = 0;
+        let touchEndY = 0;
+
+        document.addEventListener('touchstart', (e) => {
+            touchStartY = e.changedTouches[0].screenY;
+        });
+
+        document.addEventListener('touchend', (e) => {
+            touchEndY = e.changedTouches[0].screenY;
+            handleGesture();
+        });
+
+        function handleGesture() {
+            const swipeThreshold = 50;
+            const diff = touchStartY - touchEndY;
+            
+            if (Math.abs(diff) > swipeThreshold) {
+                if (diff > 0) {
+                    app.trackInteraction('swipe_up');
+                } else {
+                    app.trackInteraction('swipe_down');
+                }
+            }
+        }
+
+        // Progressive Web App features
+        if ('serviceWorker' in navigator) {
+            window.addEventListener('load', () => {
+                app.trackInteraction('pwa_ready');
+            });
+        }
+
+        // Advanced loading states
+        function showLoadingState(element) {
+            element.style.opacity = '0.7';
+            element.style.pointerEvents = 'none';
+            element.style.cursor = 'wait';
+        }
+
+        function hideLoadingState(element) {
+            element.style.opacity = '1';
+            element.style.pointerEvents = 'auto';
+            element.style.cursor = 'pointer';
+        }
+
+        // Micro-interaction enhancements
+        document.querySelectorAll('.btn').forEach(button => {
+            button.addEventListener('mouseenter', function() {
+                this.style.transform = 'translateY(-2px) scale(1.02)';
+            });
+            
+            button.addEventListener('mouseleave', function() {
+                this.style.transform = 'translateY(0) scale(1)';
+            });
+        });
+
+        // Context menu customization
+        document.addEventListener('contextmenu', (e) => {
+            if (e.target.closest('.premium-content')) {
+                e.preventDefault();
+            }
+        });
+
+        // Print optimization
+        window.addEventListener('beforeprint', () => {
+            document.body.classList.add('print-mode');
+        });
+
+        window.addEventListener('afterprint', () => {
+            document.body.classList.remove('print-mode');
+        });
+
+        // Battery API for performance optimization
+        if ('getBattery' in navigator) {
+            navigator.getBattery().then((battery) => {
+                if (battery.level < 0.2) {
+                    document.body.classList.add('battery-saver');
+                    app.trackInteraction('battery_saver_enabled');
+                }
+            });
+        }
+
+        // Memory usage optimization
+        function cleanupUnusedElements() {
+            const hiddenElements = document.querySelectorAll('.hidden');
+            hiddenElements.forEach(element => {
+                element.style.animation = 'none';
+                element.style.transition = 'none';
+            });
+        }
+
+        setInterval(cleanupUnusedElements, 30000);
+
+        // Advanced analytics
+        function trackUserEngagement() {
+            const startTime = Date.now();
+            let isActive = true;
+            
+            document.addEventListener('visibilitychange', () => {
+                if (document.hidden) {
+                    isActive = false;
+                    app.trackInteraction('tab_hidden', { 
+                        engagementTime: Date.now() - startTime 
+                    });
+                } else {
+                    isActive = true;
+                    app.trackInteraction('tab_visible');
+                }
+            });
+        }
+
+        trackUserEngagement();
+
+        // Internationalization ready
+        function loadLanguage(lang = 'en') {
+            app.trackInteraction('language_changed', { language: lang });
+        }
+
+        // Accessibility announcements
+        function announceToScreenReader(message) {
+            const announcement = document.createElement('div');
+            announcement.setAttribute('aria-live', 'polite');
+            announcement.setAttribute('aria-atomic', 'true');
+            announcement.className = 'sr-only';
+            announcement.style.cssText = 'position: absolute; left: -10000px; width: 1px; height: 1px; overflow: hidden;';
+            announcement.textContent = message;
+            document.body.appendChild(announcement);
+            
+            setTimeout(() => {
+                document.body.removeChild(announcement);
+            }, 1000);
+        }
+
+        // Custom CSS properties for theme switching
+        function setTheme(theme) {
+            const root = document.documentElement;
+            const themes = {
+                dark: {
+                    '--primary-gradient': 'linear-gradient(135deg, #667eea 0%, #764ba2 100%)',
+                    '--text-primary': '#ffffff'
+                },
+                light: {
+                    '--primary-gradient': 'linear-gradient(135deg, #4f46e5 0%, #7c3aed 100%)',
+                    '--text-primary': '#1f2937'
+                }
+            };
+            
+            if (themes[theme]) {
+                Object.entries(themes[theme]).forEach(([prop, value]) => {
+                    root.style.setProperty(prop, value);
+                });
+                app.trackInteraction('theme_changed', { theme });
+            }
+        }
+
+        // Initialize theme based on user preference
+        if (window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches) {
+            setTheme('light');
+        }
+
+        // Listen for theme changes
+        window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', e => {
+            setTheme(e.matches ? 'dark' : 'light');
+        });
+    </script>
+</body>
+</html>
